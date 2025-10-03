@@ -58,6 +58,112 @@
                 {id: 10, name: 'Belanja', type: 'expense', active: true},
                 {id: 11, name: 'Kesehatan', type: 'expense', active: false},
                 {id: 12, name: 'Pendidikan', type: 'expense', active: false},
+            ],
+            debts: [
+                // Ongoing debts
+                {
+                    id: 1,
+                    name: 'Pinjaman Modal Usaha',
+                    amount: 10000000,
+                    creditor: 'Bank BCA',
+                    date: '2025-08-15',
+                    dueDate: '2026-02-15',
+                    source: 'Bank',
+                    description: 'Pinjaman untuk modal usaha warung makan',
+                    status: 'ongoing',
+                    createdAt: '2025-08-15T10:00:00.000Z'
+                },
+                {
+                    id: 2,
+                    name: 'Hutang Renovasi Rumah',
+                    amount: 15000000,
+                    creditor: 'Pak Budi',
+                    date: '2025-07-01',
+                    dueDate: '2025-12-31',
+                    source: 'Bank',
+                    description: 'Pinjaman untuk renovasi kamar dan dapur',
+                    status: 'ongoing',
+                    createdAt: '2025-07-01T08:30:00.000Z'
+                },
+                {
+                    id: 3,
+                    name: 'Cicilan Motor',
+                    amount: 5000000,
+                    creditor: 'Leasing FIF',
+                    date: '2025-06-10',
+                    dueDate: '2025-11-10',
+                    source: 'Cash',
+                    description: 'Cicilan terakhir motor Honda Beat',
+                    status: 'ongoing',
+                    createdAt: '2025-06-10T14:15:00.000Z'
+                },
+                // Paid debt
+                {
+                    id: 4,
+                    name: 'Pinjaman Darurat',
+                    amount: 2000000,
+                    creditor: 'Mbak Siti',
+                    date: '2025-04-20',
+                    dueDate: '2025-09-20',
+                    source: 'Cash',
+                    description: 'Pinjaman untuk biaya rumah sakit',
+                    status: 'paid',
+                    paidAt: '2025-09-15T16:45:00.000Z',
+                    createdAt: '2025-04-20T11:20:00.000Z'
+                },
+            ],
+            lends: [
+                // Ongoing lends
+                {
+                    id: 1,
+                    name: 'Pinjaman Modal Usaha Warung',
+                    amount: 5000000,
+                    borrower: 'Ibu Ratna',
+                    date: '2025-08-20',
+                    dueDate: '2026-02-20',
+                    source: 'Bank',
+                    description: 'Pinjaman untuk modal usaha warung sembako',
+                    status: 'ongoing',
+                    createdAt: '2025-08-20T09:00:00.000Z'
+                },
+                {
+                    id: 2,
+                    name: 'Pinjaman Biaya Pendidikan',
+                    amount: 3000000,
+                    borrower: 'Andi Wijaya',
+                    date: '2025-09-05',
+                    dueDate: '2025-12-05',
+                    source: 'Cash',
+                    description: 'Pinjaman untuk biaya kuliah semester depan',
+                    status: 'ongoing',
+                    createdAt: '2025-09-05T13:30:00.000Z'
+                },
+                {
+                    id: 3,
+                    name: 'Pinjaman Renovasi',
+                    amount: 8000000,
+                    borrower: 'Pak Joko',
+                    date: '2025-07-15',
+                    dueDate: null,
+                    source: 'Bank',
+                    description: 'Pinjaman untuk renovasi rumah',
+                    status: 'ongoing',
+                    createdAt: '2025-07-15T10:45:00.000Z'
+                },
+                // Returned lend
+                {
+                    id: 4,
+                    name: 'Pinjaman Darurat',
+                    amount: 2000000,
+                    borrower: 'Dedi Santoso',
+                    date: '2025-05-10',
+                    dueDate: '2025-08-10',
+                    source: 'Cash',
+                    description: 'Pinjaman untuk keperluan mendesak',
+                    status: 'returned',
+                    returnedAt: '2025-08-05T15:20:00.000Z',
+                    createdAt: '2025-05-10T08:15:00.000Z'
+                },
             ]
         };
     }
@@ -382,6 +488,24 @@ window.copyToClipboard = function (text, message = 'Teks berhasil disalin!') {
         }
         textArea.remove();
     }
+};
+
+// ===========================
+// DEBTS HELPERS
+// ===========================
+window.calculateTotalDebts = function() {
+    if (!window.__state || !window.__state.debts) return 0;
+
+    return window.__state.debts
+        .filter(d => d.status === 'ongoing')
+        .reduce((total, debt) => total + debt.amount, 0);
+};
+
+window.getDebtsCount = function(status = 'all') {
+    if (!window.__state || !window.__state.debts) return 0;
+
+    if (status === 'all') return window.__state.debts.length;
+    return window.__state.debts.filter(d => d.status === status).length;
 };
 
 document.addEventListener('DOMContentLoaded', () => {

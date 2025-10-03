@@ -85,10 +85,22 @@ Route::get('/debts/{id}/edit', function ($id) {
     return view('debts.edit', ['id' => $id]);
 })->name('debts.edit');
 
-// Lends (placeholder)
+// Lends
 Route::get('/lends', function () {
     return view('lends.index');
 })->name('lends.index');
+
+Route::get('/lends/create', function () {
+    return view('lends.create');
+})->name('lends.create');
+
+Route::get('/lends/{id}/edit', function ($id) {
+    return view('lends.edit', ['id' => $id]);
+})->name('lends.edit');
+
+Route::get('/lends/{id}', function ($id) {
+    return view('lends.show', ['id' => $id]);
+})->name('lends.show');
 
 // AI Chat (placeholder)
 Route::get('/ai', function () {

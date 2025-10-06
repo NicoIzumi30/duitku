@@ -50,21 +50,11 @@
 @push('scripts')
 <script>
 let currentFilter = 'all';
-let categoryData = [];
+let categoryData = @json($categories);
 
 document.addEventListener('DOMContentLoaded', function() {
-    loadCategoryData();
     renderTable();
 });
-
-function loadCategoryData() {
-    // Load from state
-    if (window.__state && window.__state.categories) {
-        categoryData = window.__state.categories;
-    } else {
-        categoryData = [];
-    }
-}
 
 function renderTable() {
     const container = document.getElementById('categoryList');

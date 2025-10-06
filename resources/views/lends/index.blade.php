@@ -50,21 +50,11 @@
 @push('scripts')
 <script>
 let currentFilter = 'all';
-let lendData = [];
+let lendData = @json($lends);
 
 document.addEventListener('DOMContentLoaded', function() {
-    loadLendData();
     renderTable();
 });
-
-function loadLendData() {
-    // Load from state
-    if (window.__state && window.__state.lends) {
-        lendData = window.__state.lends;
-    } else {
-        lendData = [];
-    }
-}
 
 function renderTable() {
     const container = document.getElementById('lendList');
@@ -107,12 +97,12 @@ function renderTable() {
                     </thead>
                     <tbody>
                         ${filtered.map((item, index) => `
-                            <tr onclick="window.location.href='{{ route("lends.show", ":id") }}'.replace(':id', ${item.id})" style="cursor: pointer;">
+                            <tr onclick="window.location.href='{{ route("lends.show", ":id") }}'.replace(':id', '${item.id}')" style="cursor: pointer;">
                                 <td>${index + 1}</td>
                                 <td>${item.name}</td>
                                 <td>${item.borrower}</td>
                                 <td style="color: var(--color-success);">${window.formatRupiah(item.amount)}</td>
-                                <td>${item.dueDate ? window.dayjs(item.dueDate).format('DD MMM YYYY') : '-'}</td>
+                                <td>-</td>
                                 <td>
                                     <span class="badge badge-${item.status === 'returned' ? 'success' : 'ongoing'}">
                                         ${item.status === 'returned' ? 'Kembali' : 'Berlangsung'}
@@ -130,7 +120,7 @@ function renderTable() {
     const cardListHTML = `
         <div class="card-list-view">
             ${filtered.map(item => `
-                <div class="card card-hoverable mb-md" onclick="window.location.href='{{ route("lends.show", ":id") }}'.replace(':id', ${item.id})" style="cursor: pointer;">
+                <div class="card card-hoverable mb-md" onclick="window.location.href='{{ route("lends.show", ":id") }}'.replace(':id', '${item.id}')" style="cursor: pointer;">
                     <div class="flex justify-between items-center mb-sm">
                         <div class="font-semibold">${item.name}</div>
                         <span class="badge badge-${item.status === 'returned' ? 'success' : 'ongoing'}">
@@ -143,7 +133,7 @@ function renderTable() {
                     <div class="flex justify-between items-center text-sm">
                         <span style="color: var(--color-success); font-weight: 600;">${window.formatRupiah(item.amount)}</span>
                         <span class="text-muted">
-                            <i class="fas fa-calendar"></i> ${item.dueDate ? window.dayjs(item.dueDate).format('DD MMM YYYY') : '-'}
+                            <i class="fas fa-calendar"></i> ${item.date ? window.dayjs(item.date).format('DD MMM YYYY') : '-'}
                         </span>
                     </div>
                 </div>

@@ -18,8 +18,8 @@
                         <div class="text-sm text-muted">Saldo Bank</div>
                         <i class="fas fa-university" style="color: var(--color-muted);"></i>
                     </div>
-                    <div class="text-2xl font-bold mb-md" id="bankBalance">Rp 0</div>
-                    <a href="#" class="text-sm" style="color: var(--color-muted);">
+                    <div class="text-2xl font-bold mb-md">Rp {{ number_format($bank_balance, 0, ',', '.') }}</div>
+                    <a href="{{ route('income.index') }}" class="text-sm" style="color: var(--color-muted);">
                         Lihat Detail <i class="fas fa-arrow-right"></i>
                     </a>
                 </x-card>
@@ -32,8 +32,8 @@
                         <div class="text-sm text-muted">Saldo Cash</div>
                         <i class="fas fa-wallet" style="color: var(--color-muted);"></i>
                     </div>
-                    <div class="text-2xl font-bold mb-md" id="cashBalance">Rp 0</div>
-                    <a href="#" class="text-sm" style="color: var(--color-muted);">
+                    <div class="text-2xl font-bold mb-md">Rp {{ number_format($cash_balance, 0, ',', '.') }}</div>
+                    <a href="{{ route('expense.index') }}" class="text-sm" style="color: var(--color-muted);">
                         Lihat Detail <i class="fas fa-arrow-right"></i>
                     </a>
                 </x-card>
@@ -46,7 +46,7 @@
                         <div class="text-sm text-muted">Hutang</div>
                         <i class="fas fa-hand-holding-usd" style="color: var(--color-muted);"></i>
                     </div>
-                    <div class="text-2xl font-bold mb-md" id="debtBalance">Rp 0</div>
+                    <div class="text-2xl font-bold mb-md">Rp {{ number_format($total_debts, 0, ',', '.') }}</div>
                     <a href="{{ route('debts.index') }}" class="text-sm" style="color: var(--color-muted);">
                         Lihat Detail <i class="fas fa-arrow-right"></i>
                     </a>
@@ -60,7 +60,7 @@
                         <div class="text-sm text-muted">Di-hutangkan</div>
                         <i class="fas fa-handshake" style="color: var(--color-muted);"></i>
                     </div>
-                    <div class="text-2xl font-bold mb-md" id="lendBalance">Rp 0</div>
+                    <div class="text-2xl font-bold mb-md">Rp {{ number_format($total_lends, 0, ',', '.') }}</div>
                     <a href="{{ route('lends.index') }}" class="text-sm" style="color: var(--color-muted);">
                         Lihat Detail <i class="fas fa-arrow-right"></i>
                     </a>
@@ -69,8 +69,26 @@
         </div>
     </div>
 
-    <!-- Menu Grid 4 Icons -->
-    <div class="grid-4 mb-xl">
+    <!-- Menu Grid - Menu yang tidak di bottom nav -->
+    <div class="grid-5 mb-xl">
+        <a href="{{ route('income.index') }}">
+            <x-card variant="hoverable">
+                <div class="text-center">
+                    <i class="fas fa-arrow-down text-2xl mb-sm" style="color: var(--color-muted);"></i>
+                    <div class="text-sm">Pemasukan</div>
+                </div>
+            </x-card>
+        </a>
+
+        <a href="{{ route('expense.index') }}">
+            <x-card variant="hoverable">
+                <div class="text-center">
+                    <i class="fas fa-arrow-up text-2xl mb-sm" style="color: var(--color-muted);"></i>
+                    <div class="text-sm">Pengeluaran</div>
+                </div>
+            </x-card>
+        </a>
+
         <a href="{{ route('categories.index') }}">
             <x-card variant="hoverable">
                 <div class="text-center">
@@ -93,16 +111,7 @@
             <x-card variant="hoverable">
                 <div class="text-center">
                     <i class="fas fa-handshake text-2xl mb-sm" style="color: var(--color-muted);"></i>
-                    <div class="text-sm">Di-hutangkan</div>
-                </div>
-            </x-card>
-        </a>
-
-        <a href="{{ route('ai.index') }}">
-            <x-card variant="hoverable">
-                <div class="text-center">
-                    <i class="fas fa-robot text-2xl mb-sm" style="color: var(--color-muted);"></i>
-                    <div class="text-sm">AI Chat</div>
+                    <div class="text-sm">Piutang</div>
                 </div>
             </x-card>
         </a>
@@ -130,31 +139,21 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Display saved balances
-    if (window.__state) {
-        document.getElementById('bankBalance').textContent = window.formatRupiah(window.__state.bank);
-        document.getElementById('cashBalance').textContent = window.formatRupiah(window.__state.cash);
-
-        // Placeholder for debt and lend (will be populated from transactions later)
-        document.getElementById('debtBalance').textContent = window.formatRupiah(0);
-        document.getElementById('lendBalance').textContent = window.formatRupiah(0);
-    }
-
-    // Initialize Charts
     initCharts();
 });
 
 function initCharts() {
-    // Chart 7 Days - Dummy data
+    // Chart 7 Days - Backend data
     const ctx7Days = document.getElementById('chart7Days');
     if (ctx7Days) {
+        const data7Days = @json($expense_7_days);
         new Chart(ctx7Days, {
             type: 'bar',
             data: {
-                labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
+                labels: data7Days.map(item => item.label),
                 datasets: [{
                     label: 'Pengeluaran',
-                    data: [50000, 75000, 120000, 90000, 150000, 200000, 180000],
+                    data: data7Days.map(item => item.value),
                     backgroundColor: 'rgba(255, 255, 255, 0.2)',
                     borderColor: 'rgba(255, 255, 255, 1)',
                     borderWidth: 1
@@ -194,16 +193,17 @@ function initCharts() {
         });
     }
 
-    // Chart 12 Months - Dummy data
+    // Chart 12 Months - Backend data
     const ctx12Months = document.getElementById('chart12Months');
     if (ctx12Months) {
+        const data12Months = @json($expense_12_months);
         new Chart(ctx12Months, {
             type: 'line',
             data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                labels: data12Months.map(item => item.label),
                 datasets: [{
                     label: 'Pengeluaran',
-                    data: [1200000, 1500000, 1800000, 1400000, 2000000, 2200000, 1900000, 2100000, 2300000, 2500000, 2400000, 2600000],
+                    data: data12Months.map(item => item.value),
                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
                     borderColor: 'rgba(255, 255, 255, 1)',
                     borderWidth: 2,

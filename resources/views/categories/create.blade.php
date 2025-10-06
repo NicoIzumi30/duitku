@@ -13,29 +13,31 @@
 
     <!-- Form -->
     <x-card>
-        <form id="categoryForm">
+        <form action="{{ route('categories.store') }}" method="POST">
+            @csrf
+
             <x-field label="Nama Kategori" name="name">
                 <x-input
                     type="text"
                     name="name"
                     placeholder="Contoh: Gaji, Makanan, Transport"
+                    value="{{ old('name') }}"
                     required
                 />
+                @error('name')
+                    <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <x-field label="Tipe Kategori" name="type">
                 <x-select name="type" required>
                     <option value="">Pilih Tipe</option>
-                    <option value="income">Pemasukan</option>
-                    <option value="expense">Pengeluaran</option>
+                    <option value="income" {{ old('type') === 'income' ? 'selected' : '' }}>Pemasukan</option>
+                    <option value="expense" {{ old('type') === 'expense' ? 'selected' : '' }}>Pengeluaran</option>
                 </x-select>
-            </x-field>
-
-            <x-field label="Status" name="active">
-                <x-select name="active" required>
-                    <option value="1">Aktif</option>
-                    <option value="0">Nonaktif</option>
-                </x-select>
+                @error('type')
+                    <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <div class="flex gap-md mt-lg">
@@ -51,40 +53,3 @@
     </x-card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('categoryForm');
-
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        // Get form data
-        const formData = {
-            id: Date.now(),
-            name: form.querySelector('[name="name"]').value,
-            type: form.querySelector('[name="type"]').value,
-            active: form.querySelector('[name="active"]').value === '1'
-        };
-
-        // Validation
-        if (!formData.name || !formData.type) {
-            window.showToast('Harap lengkapi semua field yang wajib diisi', 'error');
-            return;
-        }
-
-        // Add to state
-        if (!window.__state.categories) {
-            window.__state.categories = [];
-        }
-
-        window.__state.categories.push(formData);
-        window.saveState();
-
-        // Show success message and redirect
-        window.showToast('Kategori berhasil ditambahkan', 'success');
-    });
-});
-</script>
-@endpush

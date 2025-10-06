@@ -13,31 +13,32 @@
 
     <!-- Form -->
     <x-card>
-        <form id="categoryForm">
-            <input type="hidden" name="id" value="{{ $id }}">
+        <form action="{{ route('categories.update', $category) }}" method="POST">
+            @csrf
+            @method('PUT')
 
             <x-field label="Nama Kategori" name="name">
                 <x-input
                     type="text"
                     name="name"
                     placeholder="Contoh: Gaji, Makanan, Transport"
+                    value="{{ old('name', $category->name) }}"
                     required
                 />
+                @error('name')
+                    <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <x-field label="Tipe Kategori" name="type">
                 <x-select name="type" required>
                     <option value="">Pilih Tipe</option>
-                    <option value="income">Pemasukan</option>
-                    <option value="expense">Pengeluaran</option>
+                    <option value="income" {{ old('type', $category->type) === 'income' ? 'selected' : '' }}>Pemasukan</option>
+                    <option value="expense" {{ old('type', $category->type) === 'expense' ? 'selected' : '' }}>Pengeluaran</option>
                 </x-select>
-            </x-field>
-
-            <x-field label="Status" name="active">
-                <x-select name="active" required>
-                    <option value="1">Aktif</option>
-                    <option value="0">Nonaktif</option>
-                </x-select>
+                @error('type')
+                    <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <div class="flex gap-md mt-lg">
@@ -49,89 +50,7 @@
                     Batal
                 </x-button>
             </div>
-
-            <div class="mt-lg pt-lg" style="border-top: 1px solid var(--color-border);">
-                <x-button type="button" variant="outline" onclick="confirmDelete()" style="color: var(--color-error); border-color: var(--color-error);">
-                    <i class="fas fa-trash"></i>
-                    Hapus Kategori
-                </x-button>
-            </div>
         </form>
     </x-card>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('categoryForm');
-    const categoryId = parseInt(form.querySelector('[name="id"]').value);
-
-    // Load existing category data
-    const category = window.__state.categories.find(c => c.id === categoryId);
-
-    if (!category) {
-        window.showToast('Kategori tidak ditemukan', 'error');
-        setTimeout(() => {
-            window.location.href = '{{ route("categories.index") }}';
-        }, 1500);
-        return;
-    }
-
-    // Pre-populate form
-    form.querySelector('[name="name"]').value = category.name;
-    form.querySelector('[name="type"]').value = category.type;
-    form.querySelector('[name="active"]').value = category.active ? '1' : '0';
-
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        // Get form data
-        const formData = {
-            id: categoryId,
-            name: form.querySelector('[name="name"]').value,
-            type: form.querySelector('[name="type"]').value,
-            active: form.querySelector('[name="active"]').value === '1'
-        };
-
-        // Validation
-        if (!formData.name || !formData.type) {
-            window.showToast('Harap lengkapi semua field yang wajib diisi', 'error');
-            return;
-        }
-
-        // Update in state
-        const index = window.__state.categories.findIndex(c => c.id === categoryId);
-        if (index !== -1) {
-            window.__state.categories[index] = formData;
-            window.saveState();
-
-            // Show success message and redirect
-            window.showToast('Kategori berhasil diperbarui', 'success');
-        } else {
-            window.showToast('Kategori tidak ditemukan', 'error');
-        }
-    });
-});
-
-function confirmDelete() {
-    const categoryId = parseInt(document.querySelector('[name="id"]').value);
-    const category = window.__state.categories.find(c => c.id === categoryId);
-
-    window.showConfirmation({
-        title: 'Hapus Kategori?',
-        text: `Kategori "${category.name}" akan dihapus permanen. Yakin ingin melanjutkan?`,
-        icon: 'warning',
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal'
-    }, function() {
-        // Remove from state
-        window.__state.categories = window.__state.categories.filter(c => c.id !== categoryId);
-        window.saveState();
-
-        // Show success and redirect
-        window.showToast('Kategori berhasil dihapus', 'success');
-    });
-}
-</script>
-@endpush

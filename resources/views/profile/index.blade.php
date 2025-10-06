@@ -14,10 +14,17 @@
 
         <div class="flex items-center gap-lg">
             <div class="profile-photo-wrapper">
-                <img id="profilePhotoPreview" src="" alt="Profile Photo" class="profile-photo">
-                <div id="profilePhotoPlaceholder" class="profile-photo-placeholder">
-                    <i class="fas fa-user text-4xl"></i>
-                </div>
+                @if(Auth::user()->photo)
+                    <img src="{{ Auth::user()->photo }}" alt="Profile Photo" class="profile-photo show">
+                    <div class="profile-photo-placeholder hide">
+                        <i class="fas fa-user text-4xl"></i>
+                    </div>
+                @else
+                    <img id="profilePhotoPreview" src="" alt="Profile Photo" class="profile-photo">
+                    <div id="profilePhotoPlaceholder" class="profile-photo-placeholder">
+                        <i class="fas fa-user text-4xl"></i>
+                    </div>
+                @endif
             </div>
 
             <div class="flex-1">
@@ -28,10 +35,17 @@
                         <i class="fas fa-upload"></i>
                         Upload Foto
                     </x-button>
-                    <x-button variant="ghost" onclick="removeProfilePhoto()" id="removePhotoBtn" style="display: none;">
-                        <i class="fas fa-trash"></i>
-                        Hapus
-                    </x-button>
+                    @if(Auth::user()->photo)
+                        <x-button variant="ghost" onclick="removeProfilePhoto()" id="removePhotoBtn">
+                            <i class="fas fa-trash"></i>
+                            Hapus
+                        </x-button>
+                    @else
+                        <x-button variant="ghost" onclick="removeProfilePhoto()" id="removePhotoBtn" style="display: none;">
+                            <i class="fas fa-trash"></i>
+                            Hapus
+                        </x-button>
+                    @endif
                 </div>
             </div>
         </div>
@@ -41,61 +55,73 @@
     <x-card class="mb-md">
         <h2 class="text-lg font-bold mb-md">Informasi Personal</h2>
 
-        <form id="profileForm" onsubmit="handleProfileSubmit(event)">
+        <form action="{{ route('profile.update') }}" method="POST">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="photo" id="photoField" value="{{ old('photo', Auth::user()->photo) }}">
+
             <div class="grid-2">
-                <!-- Nama Lengkap -->
-                <x-field label="Nama Lengkap" name="fullName" required>
+                <x-field label="Nama Lengkap" name="name" required>
                     <x-input
                         type="text"
-                        name="fullName"
-                        id="fullName"
+                        name="name"
                         placeholder="Masukkan nama lengkap"
+                        value="{{ old('name', Auth::user()->name) }}"
                         required
                     />
+                    @error('name')
+                        <span class="text-error text-sm">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
-                <!-- Email -->
                 <x-field label="Email" name="email" required>
                     <x-input
                         type="email"
                         name="email"
-                        id="email"
                         placeholder="email@example.com"
+                        value="{{ old('email', Auth::user()->email) }}"
                         required
                     />
+                    @error('email')
+                        <span class="text-error text-sm">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
-                <!-- Nomor Telepon -->
                 <x-field label="Nomor Telepon" name="phone">
                     <x-input
                         type="tel"
                         name="phone"
-                        id="phone"
                         placeholder="08xxxxxxxxxx"
+                        value="{{ old('phone', Auth::user()->phone) }}"
                     />
+                    @error('phone')
+                        <span class="text-error text-sm">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
-                <!-- Tanggal Lahir -->
-                <x-field label="Tanggal Lahir" name="birthDate">
+                <x-field label="Tanggal Lahir" name="birth_date">
                     <x-input
                         type="date"
-                        name="birthDate"
-                        id="birthDate"
+                        name="birth_date"
+                        value="{{ old('birth_date', Auth::user()->birth_date) }}"
                     />
+                    @error('birth_date')
+                        <span class="text-error text-sm">{{ $message }}</span>
+                    @enderror
                 </x-field>
             </div>
 
-            <!-- Alamat -->
             <x-field label="Alamat" name="address">
                 <x-textarea
                     name="address"
-                    id="address"
                     placeholder="Masukkan alamat lengkap"
                     rows="3"
-                />
+                >{{ old('address', Auth::user()->address) }}</x-textarea>
+                @error('address')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Submit Button -->
             <div class="flex justify-end mt-md">
                 <x-button type="submit" variant="primary">
                     <i class="fas fa-save"></i>
@@ -110,73 +136,47 @@
         <h2 class="text-lg font-bold mb-md">Ubah Password</h2>
         <p class="text-sm text-muted mb-md">Pastikan password Anda kuat dan mudah diingat</p>
 
-        <form id="passwordForm" onsubmit="handlePasswordSubmit(event)">
-            <!-- Current Password -->
-            <x-field label="Password Saat Ini" name="currentPassword" required>
+        <form action="{{ route('profile.password.update') }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <x-field label="Password Saat Ini" name="current_password" required>
                 <x-input
                     type="password"
-                    name="currentPassword"
-                    id="currentPassword"
+                    name="current_password"
                     placeholder="Masukkan password saat ini"
                     required
                 />
+                @error('current_password')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- New Password -->
-            <x-field label="Password Baru" name="newPassword" required>
+            <x-field label="Password Baru" name="new_password" required>
                 <x-input
                     type="password"
-                    name="newPassword"
-                    id="newPassword"
+                    name="new_password"
                     placeholder="Masukkan password baru"
                     required
                 />
+                @error('new_password')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Confirm Password -->
-            <x-field label="Konfirmasi Password Baru" name="confirmPassword" required>
+            <x-field label="Konfirmasi Password Baru" name="new_password_confirmation" required>
                 <x-input
                     type="password"
-                    name="confirmPassword"
-                    id="confirmPassword"
+                    name="new_password_confirmation"
                     placeholder="Masukkan ulang password baru"
                     required
                 />
             </x-field>
 
-            <!-- Submit Button -->
             <div class="flex justify-end mt-md">
                 <x-button type="submit" variant="primary">
                     <i class="fas fa-lock"></i>
                     Ubah Password
-                </x-button>
-            </div>
-        </form>
-    </x-card>
-
-    <!-- API Key Settings -->
-    <x-card>
-        <h2 class="text-lg font-bold mb-md">Pengaturan API</h2>
-        <p class="text-sm text-muted mb-md">API Key untuk fitur AI Chat (Gemini)</p>
-
-        <form id="apiKeyForm" onsubmit="handleApiKeySubmit(event)">
-            <x-field label="Gemini API Key" name="geminiApiKey">
-                <x-input
-                    type="password"
-                    name="geminiApiKey"
-                    id="geminiApiKey"
-                    placeholder="Masukkan Gemini API Key"
-                />
-            </x-field>
-
-            <div class="flex items-center justify-between mt-md">
-                <a href="https://makersuite.google.com/app/apikey" target="_blank" class="text-sm text-muted hover:text-white">
-                    <i class="fas fa-external-link-alt"></i>
-                    Dapatkan API Key
-                </a>
-                <x-button type="submit" variant="primary">
-                    <i class="fas fa-save"></i>
-                    Simpan API Key
                 </x-button>
             </div>
         </form>
@@ -240,43 +240,6 @@
 
 @push('scripts')
 <script>
-// Load profile data
-document.addEventListener('DOMContentLoaded', function() {
-    loadProfileData();
-});
-
-function loadProfileData() {
-    if (!window.__state.profile) {
-        window.__state.profile = {
-            fullName: '',
-            email: '',
-            phone: '',
-            birthDate: '',
-            address: '',
-            photo: null
-        };
-    }
-
-    const profile = window.__state.profile;
-
-    // Populate form fields
-    document.getElementById('fullName').value = profile.fullName || '';
-    document.getElementById('email').value = profile.email || '';
-    document.getElementById('phone').value = profile.phone || '';
-    document.getElementById('birthDate').value = profile.birthDate || '';
-    document.getElementById('address').value = profile.address || '';
-
-    // Load photo
-    if (profile.photo) {
-        showProfilePhoto(profile.photo);
-    }
-
-    // Load API key
-    if (window.__state.aiApiKey) {
-        document.getElementById('geminiApiKey').value = window.__state.aiApiKey;
-    }
-}
-
 function handlePhotoUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -296,10 +259,12 @@ function handlePhotoUpload(event) {
     const reader = new FileReader();
     reader.onload = function(e) {
         const photoData = e.target.result;
-        window.__state.profile.photo = photoData;
-        window.saveState();
         showProfilePhoto(photoData);
-        window.showToast('Foto profil berhasil diupload', 'success', 2000);
+
+        // Update hidden field
+        document.getElementById('photoField').value = photoData;
+
+        window.showToast('Foto siap diupload. Klik "Simpan Perubahan" untuk menyimpan.', 'success', 3000);
     };
     reader.readAsDataURL(file);
 }
@@ -309,10 +274,12 @@ function showProfilePhoto(photoData) {
     const placeholder = document.getElementById('profilePhotoPlaceholder');
     const removeBtn = document.getElementById('removePhotoBtn');
 
-    preview.src = photoData;
-    preview.classList.add('show');
-    placeholder.classList.add('hide');
-    removeBtn.style.display = 'inline-flex';
+    if (preview && placeholder && removeBtn) {
+        preview.src = photoData;
+        preview.classList.add('show');
+        placeholder.classList.add('hide');
+        removeBtn.style.display = 'inline-flex';
+    }
 }
 
 function removeProfilePhoto() {
@@ -322,77 +289,15 @@ function removeProfilePhoto() {
     const placeholder = document.getElementById('profilePhotoPlaceholder');
     const removeBtn = document.getElementById('removePhotoBtn');
     const input = document.getElementById('profilePhotoInput');
+    const photoField = document.getElementById('photoField');
 
-    window.__state.profile.photo = null;
-    window.saveState();
+    if (preview) preview.classList.remove('show');
+    if (placeholder) placeholder.classList.remove('hide');
+    if (removeBtn) removeBtn.style.display = 'none';
+    if (input) input.value = '';
+    if (photoField) photoField.value = '';
 
-    preview.classList.remove('show');
-    placeholder.classList.remove('hide');
-    removeBtn.style.display = 'none';
-    input.value = '';
-
-    window.showToast('Foto profil berhasil dihapus', 'success', 2000);
-}
-
-function handleProfileSubmit(event) {
-    event.preventDefault();
-
-    const formData = new FormData(event.target);
-
-    window.__state.profile = {
-        ...window.__state.profile,
-        fullName: formData.get('fullName'),
-        email: formData.get('email'),
-        phone: formData.get('phone'),
-        birthDate: formData.get('birthDate'),
-        address: formData.get('address')
-    };
-
-    window.saveState();
-    window.showToast('Profil berhasil diperbarui', 'success', 2000);
-}
-
-function handlePasswordSubmit(event) {
-    event.preventDefault();
-
-    const formData = new FormData(event.target);
-    const currentPassword = formData.get('currentPassword');
-    const newPassword = formData.get('newPassword');
-    const confirmPassword = formData.get('confirmPassword');
-
-    // Validation
-    if (newPassword !== confirmPassword) {
-        window.showToast('Konfirmasi password tidak sesuai', 'error', 3000);
-        return;
-    }
-
-    if (newPassword.length < 6) {
-        window.showToast('Password minimal 6 karakter', 'error', 3000);
-        return;
-    }
-
-    // Mock password change
-    window.showToast('Password berhasil diubah', 'success', 2000);
-
-    // Clear form
-    event.target.reset();
-}
-
-function handleApiKeySubmit(event) {
-    event.preventDefault();
-
-    const formData = new FormData(event.target);
-    const apiKey = formData.get('geminiApiKey');
-
-    if (!apiKey) {
-        window.showToast('API Key tidak boleh kosong', 'error', 2000);
-        return;
-    }
-
-    window.__state.aiApiKey = apiKey;
-    window.saveState();
-
-    window.showToast('API Key berhasil disimpan', 'success', 2000);
+    window.showToast('Foto akan dihapus. Klik "Simpan Perubahan" untuk menyimpan.', 'success', 2000);
 }
 </script>
 @endpush

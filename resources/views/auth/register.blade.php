@@ -11,14 +11,20 @@
             </div>
 
             <!-- Register Form -->
-            <form id="registerForm">
+            <form action="{{ route('register.post') }}" method="POST">
+                @csrf
+
                 <x-field label="Nama Lengkap" name="name">
                     <x-input
                         type="text"
                         name="name"
                         placeholder="Nama Anda"
+                        value="{{ old('name') }}"
                         required
                     />
+                    @error('name')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
                 <x-field label="Email" name="email">
@@ -26,17 +32,24 @@
                         type="email"
                         name="email"
                         placeholder="email@example.com"
+                        value="{{ old('email') }}"
                         required
                     />
+                    @error('email')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
                 <x-field label="Password" name="password">
                     <x-input
                         type="password"
                         name="password"
-                        placeholder="Minimal 8 karakter"
+                        placeholder="Minimal 6 karakter"
                         required
                     />
+                    @error('password')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
                 <x-field label="Konfirmasi Password" name="password_confirmation">
@@ -63,55 +76,3 @@
 </div>
 @endsection
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const registerForm = document.getElementById('registerForm');
-
-    registerForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        const password = document.querySelector('[name="password"]').value;
-        const passwordConfirmation = document.querySelector('[name="password_confirmation"]').value;
-
-        // Validasi sederhana
-        if (password !== passwordConfirmation) {
-            if (typeof Notify !== 'undefined') {
-                new Notify({
-                    status: 'error',
-                    title: 'Error',
-                    text: 'Password tidak sama',
-                    effect: 'fade',
-                    speed: 300,
-                    autoclose: true,
-                    autotimeout: 3000
-                });
-            } else {
-                alert('Password tidak sama');
-            }
-            return;
-        }
-
-        if (password.length < 8) {
-            if (typeof Notify !== 'undefined') {
-                new Notify({
-                    status: 'error',
-                    title: 'Error',
-                    text: 'Password minimal 8 karakter',
-                    effect: 'fade',
-                    speed: 300,
-                    autoclose: true,
-                    autotimeout: 3000
-                });
-            } else {
-                alert('Password minimal 8 karakter');
-            }
-            return;
-        }
-
-        // Mock register - langsung redirect ke onboarding
-        window.location.href = '{{ route("onboarding") }}';
-    });
-});
-</script>
-@endpush

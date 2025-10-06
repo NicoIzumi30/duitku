@@ -15,124 +15,90 @@
 
     <!-- Form -->
     <x-card>
-        <form id="lendForm" onsubmit="handleSubmit(event)" enctype="multipart/form-data">
-            <!-- Nama Piutang -->
-            <x-field
-                label="Nama Piutang"
-                name="name"
-                required
-                help="Contoh: Pinjaman Modal Usaha, Pinjaman Uang Kuliah"
-            >
+        <form action="{{ route('lends.store') }}" method="POST">
+            @csrf
+
+            <x-field label="Nama Piutang" name="name" required help="Contoh: Pinjaman Modal Usaha, Pinjaman Uang Kuliah">
                 <x-input
                     type="text"
                     name="name"
-                    id="name"
                     placeholder="Masukkan nama piutang"
+                    value="{{ old('name') }}"
                     required
                 />
+                @error('name')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Nominal -->
-            <x-field
-                label="Nominal"
-                name="amount"
-                required
-            >
+            <x-field label="Nominal" name="amount" required>
                 <x-input
                     type="number"
                     name="amount"
-                    id="amount"
                     placeholder="0"
+                    value="{{ old('amount') }}"
                     required
                     min="0"
                 />
+                @error('amount')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Tanggal Pinjam -->
-            <x-field
-                label="Tanggal Pinjam"
-                name="date"
-                required
-            >
-                <x-input
-                    type="date"
-                    name="date"
-                    id="date"
-                    required
-                />
-            </x-field>
-
-            <!-- Peminjam -->
-            <x-field
-                label="Peminjam"
-                name="borrower"
-                required
-                help="Nama orang yang meminjam uang"
-            >
+            <x-field label="Peminjam" name="borrower" required help="Nama orang yang meminjam">
                 <x-input
                     type="text"
                     name="borrower"
-                    id="borrower"
-                    placeholder="Contoh: Andi Wijaya, Ibu Ratna"
+                    placeholder="Contoh: Budi Santoso, PT. ABC"
+                    value="{{ old('borrower') }}"
                     required
                 />
+                @error('borrower')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Jatuh Tempo (Opsional) -->
-            <x-field
-                label="Jatuh Tempo"
-                name="dueDate"
-                help="Opsional - Tanggal batas pengembalian"
-            >
+            <x-field label="Tanggal Pinjam" name="date" required>
                 <x-input
                     type="date"
-                    name="dueDate"
-                    id="dueDate"
+                    name="date"
+                    value="{{ old('date', date('Y-m-d')) }}"
+                    required
                 />
+                @error('date')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Dana Keluar -->
-            <x-field
-                label="Dana Keluar"
-                name="source"
-                required
-                help="Dari mana dana pinjaman keluar"
-            >
-                <x-select name="source" id="source" required>
+            <x-field label="Dana Keluar" name="source" help="Dari mana dana pinjaman keluar">
+                <x-select name="source">
                     <option value="">Pilih Dana Keluar</option>
-                    <option value="Bank">Bank</option>
-                    <option value="Cash">Cash</option>
+                    <option value="Bank" {{ old('source') == 'Bank' ? 'selected' : '' }}>Bank</option>
+                    <option value="Cash" {{ old('source') == 'Cash' ? 'selected' : '' }}>Cash</option>
                 </x-select>
+                @error('source')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Deskripsi -->
-            <x-field
-                label="Deskripsi"
-                name="description"
-                help="Opsional - Catatan tambahan"
-            >
+            <x-field label="Catatan" name="notes" help="Opsional - Catatan tambahan">
                 <x-textarea
-                    name="description"
-                    id="description"
+                    name="notes"
                     placeholder="Catatan tambahan (opsional)"
                     rows="3"
-                />
+                >{{ old('notes') }}</x-textarea>
+                @error('notes')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Upload Foto -->
-            <x-field
-                label="Foto Bukti"
-                name="photo"
-                help="Opsional - Upload foto nota, kontrak, atau bukti lainnya"
-            >
-                <x-upload
-                    name="photo"
-                    id="photo"
-                    accept="image/*"
-                />
+            <x-field label="Foto Bukti" name="photo" help="Opsional - Upload foto nota, kontrak, atau bukti lainnya">
+                <x-upload name="photo" accept="image/*" />
+                @error('photo')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <!-- Submit Button -->
             <div class="flex gap-md mt-lg">
                 <x-button type="submit" variant="primary" fullWidth>
                     <i class="fas fa-save"></i>
@@ -151,7 +117,6 @@
 
 @push('scripts')
 <script>
-// Upload preview function
 function previewFile(input) {
     const wrapper = input.closest('.upload-wrapper');
     const preview = wrapper.querySelector('.upload-preview');
@@ -180,67 +145,6 @@ function removePreview(button) {
     input.value = '';
     preview.style.display = 'none';
     uploadLabel.style.display = 'flex';
-}
-
-// Set default date to today
-document.addEventListener('DOMContentLoaded', function() {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('date').value = today;
-});
-
-function handleSubmit(event) {
-    event.preventDefault();
-
-    const form = event.target;
-    const formData = new FormData(form);
-
-    // Create lend object
-    const lend = {
-        id: Date.now(),
-        name: formData.get('name'),
-        amount: parseInt(formData.get('amount')),
-        date: formData.get('date'),
-        borrower: formData.get('borrower'),
-        dueDate: formData.get('dueDate') || null,
-        source: formData.get('source'),
-        description: formData.get('description') || '',
-        status: 'ongoing',
-        createdAt: new Date().toISOString()
-    };
-
-    // Handle photo upload (store as base64 for demo)
-    const photoInput = document.getElementById('photo');
-    if (photoInput.files && photoInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            lend.photo = e.target.result;
-            saveLend(lend);
-        };
-        reader.readAsDataURL(photoInput.files[0]);
-    } else {
-        saveLend(lend);
-    }
-}
-
-function saveLend(lend) {
-    // Initialize lends array if not exists
-    if (!window.__state.lends) {
-        window.__state.lends = [];
-    }
-
-    // Add to state
-    window.__state.lends.unshift(lend);
-
-    // Save to localStorage
-    window.saveState();
-
-    // Show success message
-    window.showToast('Piutang berhasil ditambahkan', 'success', 2000);
-
-    // Redirect after delay
-    setTimeout(() => {
-        window.location.href = '{{ route("lends.index") }}';
-    }, 2000);
 }
 </script>
 @endpush

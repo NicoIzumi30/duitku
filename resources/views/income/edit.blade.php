@@ -4,7 +4,7 @@
 <div class="container">
     <!-- Header -->
     <div class="mb-lg">
-        <a href="{{ route('income.show', $id) }}" class="text-sm text-muted mb-sm" style="display: inline-block;">
+        <a href="{{ route('income.show', $income) }}" class="text-sm text-muted mb-sm" style="display: inline-block;">
             <i class="fas fa-arrow-left"></i> Kembali
         </a>
         <h1 class="text-2xl font-bold mb-sm">Edit Pemasukan</h1>
@@ -13,22 +13,33 @@
 
     <!-- Form -->
     <x-card>
-        <form id="incomeForm">
-            <x-field label="Nama Pemasukan" name="name">
+        <form action="{{ route('income.update', $income) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <x-field label="Nama Pemasukan" name="title">
                 <x-input
                     type="text"
-                    name="name"
+                    name="title"
                     placeholder="Contoh: Gaji Bulanan"
+                    value="{{ old('title', $income->title) }}"
                     required
                 />
+                @error('title')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <x-field label="Tanggal" name="date">
                 <x-input
                     type="date"
                     name="date"
+                    value="{{ old('date', $income->date) }}"
                     required
                 />
+                @error('date')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <x-field label="Nominal" name="amount">
@@ -38,38 +49,62 @@
                     placeholder="0"
                     min="0"
                     step="1000"
+                    value="{{ old('amount', $income->amount) }}"
                     required
                 />
+                @error('amount')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <x-field label="Kategori" name="category">
-                <x-select name="category" required>
+            <x-field label="Akun" name="account_id">
+                <x-select name="account_id" required>
+                    <option value="">Pilih Akun</option>
+                    @foreach($accounts as $account)
+                        <option value="{{ $account->id }}" {{ old('account_id', $income->account_id) == $account->id ? 'selected' : '' }}>
+                            {{ $account->name }} (Rp {{ number_format($account->balance, 0, ',', '.') }})
+                        </option>
+                    @endforeach
+                </x-select>
+                @error('account_id')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
+            </x-field>
+
+            <x-field label="Kategori" name="category_id">
+                <x-select name="category_id">
                     <option value="">Pilih Kategori</option>
-                    <option value="Gaji">Gaji</option>
-                    <option value="Freelance">Freelance</option>
-                    <option value="Investasi">Investasi</option>
-                    <option value="Bonus">Bonus</option>
-                    <option value="Lainnya">Lainnya</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}" {{ old('category_id', $income->category_id) == $category->id ? 'selected' : '' }}>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
                 </x-select>
+                @error('category_id')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
-            <x-field label="Sumber Dana" name="source" help="Dari mana pemasukan ini masuk">
-                <x-select name="source" required>
-                    <option value="">Pilih Sumber</option>
-                    <option value="Bank">Bank</option>
-                    <option value="Cash">Cash (Tunai)</option>
-                </x-select>
-            </x-field>
-
-            <x-field label="Deskripsi (Opsional)" name="description">
+            <x-field label="Catatan (Opsional)" name="notes">
                 <x-textarea
-                    name="description"
+                    name="notes"
                     placeholder="Tambahkan catatan..."
-                />
+                >{{ old('notes', $income->notes) }}</x-textarea>
+                @error('notes')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <x-field label="Upload Foto (Opsional)" name="photo">
                 <x-upload name="photo" label="Klik atau seret foto bukti" accept="image/*" />
+                @if($income->photo)
+                    <div class="mt-sm">
+                        <img src="{{ $income->photo }}" alt="Current photo" style="max-width: 200px; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+                    </div>
+                @endif
+                @error('photo')
+                    <span class="text-error text-sm">{{ $message }}</span>
+                @enderror
             </x-field>
 
             <div class="flex gap-md mt-lg">
@@ -88,105 +123,6 @@
 
 @push('scripts')
 <script>
-const incomeId = {{ $id }};
-let originalIncome = null;
-
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('incomeForm');
-
-    // Load existing data
-    loadIncomeData();
-
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        const newAmount = parseFloat(form.querySelector('[name="amount"]').value);
-        const newSource = form.querySelector('[name="source"]').value;
-
-        // Find transaction
-        const index = window.__state.transactions.findIndex(t => t.id === incomeId);
-        if (index === -1) return;
-
-        const oldItem = window.__state.transactions[index];
-
-        // Revert old balance
-        if (oldItem.source === 'Bank') {
-            window.__state.bank -= oldItem.amount;
-        } else if (oldItem.source === 'Cash') {
-            window.__state.cash -= oldItem.amount;
-        }
-
-        // Update transaction
-        window.__state.transactions[index] = {
-            ...oldItem,
-            name: form.querySelector('[name="name"]').value,
-            date: form.querySelector('[name="date"]').value,
-            amount: newAmount,
-            category: form.querySelector('[name="category"]').value,
-            source: newSource,
-            description: form.querySelector('[name="description"]').value,
-        };
-
-        // Apply new balance
-        if (newSource === 'Bank') {
-            window.__state.bank += newAmount;
-        } else if (newSource === 'Cash') {
-            window.__state.cash += newAmount;
-        }
-
-        // Save to localStorage
-        window.saveState();
-
-        // Show notification
-        if (typeof Notify !== 'undefined') {
-            new Notify({
-                status: 'success',
-                title: 'Berhasil',
-                text: 'Pemasukan berhasil diperbarui',
-                effect: 'fade',
-                speed: 300,
-                autoclose: true,
-                autotimeout: 2000
-            });
-        }
-
-        // Redirect after short delay
-        setTimeout(() => {
-            window.location.href = '{{ route("income.show", $id) }}';
-        }, 1000);
-    });
-});
-
-function loadIncomeData() {
-    const form = document.getElementById('incomeForm');
-
-    if (window.__state && window.__state.transactions) {
-        originalIncome = window.__state.transactions.find(t => t.id === incomeId && t.type === 'income');
-    }
-
-    if (!originalIncome) {
-        // Dummy fallback
-        originalIncome = {
-            id: incomeId,
-            name: 'Gaji Bulanan',
-            amount: 5000000,
-            category: 'Gaji',
-            date: '2025-10-01',
-            description: 'Gaji bulan Oktober',
-            source: 'Bank',
-        };
-    }
-
-    // Populate form
-    form.querySelector('[name="name"]').value = originalIncome.name;
-    form.querySelector('[name="date"]').value = originalIncome.date;
-    form.querySelector('[name="amount"]').value = originalIncome.amount;
-    form.querySelector('[name="category"]').value = originalIncome.category;
-    form.querySelector('[name="source"]').value = originalIncome.source;
-    form.querySelector('[name="description"]').value = originalIncome.description || '';
-}
-</script>
-
 function previewFile(input) {
     const wrapper = input.closest('.upload-wrapper');
     const preview = wrapper.querySelector('.upload-preview');

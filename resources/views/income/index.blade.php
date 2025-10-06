@@ -50,21 +50,11 @@
 @push('scripts')
 <script>
 let currentFilter = '7d';
-let incomeData = [];
+let incomeData = @json($incomes);
 
 document.addEventListener('DOMContentLoaded', function() {
-    loadIncomeData();
     renderTable();
 });
-
-function loadIncomeData() {
-    // Load from state
-    if (window.__state && window.__state.transactions) {
-        incomeData = window.__state.transactions.filter(t => t.type === 'income');
-    } else {
-        incomeData = [];
-    }
-}
 
 function renderTable() {
     const container = document.getElementById('incomeList');
@@ -72,8 +62,10 @@ function renderTable() {
 
     // Filter by search
     let filtered = incomeData.filter(item => {
-        return item.name.toLowerCase().includes(searchTerm) ||
-               item.category.toLowerCase().includes(searchTerm);
+        const title = item.title || '';
+        const categoryName = item.category ? item.category.name : '';
+        return title.toLowerCase().includes(searchTerm) ||
+               categoryName.toLowerCase().includes(searchTerm);
     });
 
     // Filter by period
@@ -104,11 +96,11 @@ function renderTable() {
                     </thead>
                     <tbody>
                         ${filtered.map((item, index) => `
-                            <tr onclick="window.location.href='{{ route("income.show", ":id") }}'.replace(':id', ${item.id})" style="cursor: pointer;">
+                            <tr onclick="window.location.href='{{ route("income.show", ":id") }}'.replace(':id', '${item.id}')" style="cursor: pointer;">
                                 <td>${index + 1}</td>
-                                <td>${item.name}</td>
+                                <td>${item.title}</td>
                                 <td>${window.formatRupiah(item.amount)}</td>
-                                <td>${item.category}</td>
+                                <td>${item.category ? item.category.name : '-'}</td>
                                 <td>${formatDate(item.date)}</td>
                             </tr>
                         `).join('')}
@@ -122,13 +114,13 @@ function renderTable() {
     const cardListHTML = `
         <div class="card-list-view">
             ${filtered.map(item => `
-                <div class="card card-hoverable mb-md" onclick="window.location.href='{{ route("income.show", ":id") }}'.replace(':id', ${item.id})" style="cursor: pointer;">
+                <div class="card card-hoverable mb-md" onclick="window.location.href='{{ route("income.show", ":id") }}'.replace(':id', '${item.id}')" style="cursor: pointer;">
                     <div class="flex justify-between items-center mb-sm">
-                        <div class="font-semibold">${item.name}</div>
+                        <div class="font-semibold">${item.title}</div>
                         <div class="text-lg font-bold" style="color: var(--color-success);">${window.formatRupiah(item.amount)}</div>
                     </div>
                     <div class="flex justify-between text-sm text-muted">
-                        <span>${item.category}</span>
+                        <span>${item.category ? item.category.name : '-'}</span>
                         <span>${formatDate(item.date)}</span>
                     </div>
                 </div>

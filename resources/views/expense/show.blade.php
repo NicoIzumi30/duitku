@@ -14,175 +14,80 @@
     <!-- Detail Card -->
     <x-card class="mb-lg">
         <div class="mb-lg">
-            <h2 class="text-xl font-bold mb-sm" id="detailName">-</h2>
-            <div class="text-2xl font-bold" style="color: var(--color-error);" id="detailAmount">Rp 0</div>
+            <h2 class="text-xl font-bold mb-sm">{{ $expense->title }}</h2>
+            <div class="text-2xl font-bold" style="color: var(--color-error);">Rp {{ number_format($expense->amount, 0, ',', '.') }}</div>
         </div>
 
         <div class="grid-2 mb-lg">
             <div class="mb-md">
                 <div class="text-sm text-muted mb-xs">Tanggal</div>
-                <div id="detailDate">-</div>
+                <div>{{ \Carbon\Carbon::parse($expense->date)->format('d F Y') }}</div>
+            </div>
+
+            <div class="mb-md">
+                <div class="text-sm text-muted mb-xs">Akun</div>
+                <div>{{ $expense->account ? $expense->account->name : 'N/A' }}</div>
             </div>
 
             <div class="mb-md">
                 <div class="text-sm text-muted mb-xs">Kategori</div>
-                <div id="detailCategory">-</div>
-            </div>
-
-            <div class="mb-md">
-                <div class="text-sm text-muted mb-xs">Sumber Dana</div>
-                <div id="detailSource">-</div>
+                <div>{{ $expense->category ? $expense->category->name : '-' }}</div>
             </div>
         </div>
 
-        <div class="mb-lg" id="descriptionSection" style="display: none;">
-            <div class="text-sm text-muted mb-xs">Deskripsi</div>
-            <p id="detailDescription">-</p>
+        @if($expense->notes)
+        <div class="mb-lg">
+            <div class="text-sm text-muted mb-xs">Catatan</div>
+            <p>{{ $expense->notes }}</p>
         </div>
+        @endif
 
-        <div id="photoSection" style="display: none;">
+        @if($expense->photo)
+        <div>
             <div class="text-sm text-muted mb-xs">Foto Bukti</div>
-            <img src="" alt="Bukti" id="detailPhoto" style="max-width: 100%; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+            <img src="{{ $expense->photo }}" alt="Bukti" style="max-width: 100%; border-radius: var(--radius-md); border: 1px solid var(--color-border);">
         </div>
+        @endif
     </x-card>
 
     <!-- Actions -->
     <div class="flex gap-md">
-        <x-button variant="primary" onclick="editExpense()">
+        <x-button variant="primary" onclick="window.location.href='{{ route('expense.edit', $expense) }}'">
             <i class="fas fa-edit"></i>
             Edit
         </x-button>
 
-        <x-button variant="outline" onclick="deleteExpense()" style="border-color: var(--color-error); color: var(--color-error);">
+        <x-button variant="outline" onclick="confirmDelete()" style="border-color: var(--color-error); color: var(--color-error);">
             <i class="fas fa-trash"></i>
             Hapus
         </x-button>
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
-<x-modal id="deleteModal" title="Konfirmasi Hapus">
-    <p class="mb-lg">Apakah Anda yakin ingin menghapus pengeluaran ini? Aksi ini tidak dapat dibatalkan.</p>
-    <div class="flex gap-md">
-        <x-button variant="primary" onclick="confirmDelete()" style="background: var(--color-error);">
-            Ya, Hapus
-        </x-button>
-        <x-button variant="ghost" onclick="closeModal('deleteModal')">
-            Batal
-        </x-button>
-    </div>
-</x-modal>
+<!-- Hidden Delete Form -->
+<form id="deleteForm" action="{{ route('expense.destroy', $expense) }}" method="POST" style="display: none;">
+    @csrf
+    @method('DELETE')
+</form>
 @endsection
 
 @push('scripts')
 <script>
-let currentExpense = null;
-const expenseId = {{ $id }};
-
-document.addEventListener('DOMContentLoaded', function() {
-    loadExpenseDetail();
-});
-
-function loadExpenseDetail() {
-    // Load from state
-    if (window.__state && window.__state.transactions) {
-        currentExpense = window.__state.transactions.find(t => t.id === expenseId && t.type === 'expense');
-    }
-
-    // Fallback dummy data
-    if (!currentExpense) {
-        currentExpense = {
-            id: expenseId,
-            name: 'Belanja Bulanan',
-            amount: 1500000,
-            category: 'Makanan',
-            date: '2025-10-01',
-            description: 'Belanja groceries bulanan',
-            source: 'Cash',
-            photo: null
-        };
-    }
-
-    // Populate detail
-    document.getElementById('detailName').textContent = currentExpense.name;
-    document.getElementById('detailAmount').textContent = window.formatRupiah(currentExpense.amount);
-    document.getElementById('detailDate').textContent = formatDate(currentExpense.date);
-    document.getElementById('detailCategory').textContent = currentExpense.category;
-    document.getElementById('detailSource').textContent = currentExpense.source;
-
-    if (currentExpense.description) {
-        document.getElementById('detailDescription').textContent = currentExpense.description;
-        document.getElementById('descriptionSection').style.display = 'block';
-    }
-
-    if (currentExpense.photo) {
-        document.getElementById('detailPhoto').src = currentExpense.photo;
-        document.getElementById('photoSection').style.display = 'block';
-    }
-}
-
-function formatDate(dateStr) {
-    const date = new Date(dateStr);
-    const options = { day: 'numeric', month: 'long', year: 'numeric' };
-    return date.toLocaleDateString('id-ID', options);
-}
-
-function editExpense() {
-    window.location.href = '{{ route("expense.edit", $id) }}';
-}
-
-function deleteExpense() {
-    openModal('deleteModal');
-}
-
 function confirmDelete() {
-    if (!window.__state || !window.__state.transactions) return;
-
-    // Remove from transactions
-    const index = window.__state.transactions.findIndex(t => t.id === expenseId);
-    if (index > -1) {
-        const item = window.__state.transactions[index];
-
-        // Revert balance (kembalikan saldo karena pengeluaran dihapus)
-        if (item.source === 'Bank') {
-            window.__state.bank += item.amount;
-        } else if (item.source === 'Cash') {
-            window.__state.cash += item.amount;
+    Swal.fire({
+        title: 'Hapus Data?',
+        text: "Data yang dihapus tidak dapat dikembalikan!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Hapus!',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            document.getElementById('deleteForm').submit();
         }
-
-        window.__state.transactions.splice(index, 1);
-        window.saveState();
-    }
-
-    if (typeof Notify !== 'undefined') {
-        new Notify({
-            status: 'success',
-            title: 'Berhasil',
-            text: 'Pengeluaran berhasil dihapus',
-            effect: 'fade',
-            speed: 300,
-            autoclose: true,
-            autotimeout: 2000
-        });
-    }
-
-    setTimeout(() => {
-        window.location.href = '{{ route("expense.index") }}';
-    }, 1000);
-}
-
-function openModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) {
-        modal.style.display = 'block';
-    }
-}
-
-function closeModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) {
-        modal.style.display = 'none';
-    }
+    });
 }
 </script>
 @endpush

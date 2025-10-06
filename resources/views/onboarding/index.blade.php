@@ -11,43 +11,78 @@
             </div>
 
             <!-- Onboarding Form -->
-            <form id="onboardingForm">
+            <form action="{{ route('onboarding.store') }}" method="POST">
+                @csrf
+
                 <x-field
-                    label="Saldo Bank"
-                    name="bank_balance"
-                    help="Masukkan total saldo di rekening bank Anda"
+                    label="Saldo Awal"
+                    name="initial_balance"
+                    help="Masukkan total saldo yang Anda miliki saat ini"
                 >
                     <x-input
                         type="number"
-                        name="bank_balance"
+                        name="initial_balance"
                         placeholder="0"
+                        value="{{ old('initial_balance', 0) }}"
                         min="0"
                         step="1000"
                         required
                     />
+                    @error('initial_balance')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
                 <x-field
-                    label="Saldo Cash (Tunai)"
-                    name="cash_balance"
-                    help="Masukkan total uang tunai yang Anda miliki"
+                    label="Akun Utama"
+                    name="main_account"
+                    help="Pilih jenis akun utama untuk mengelola keuangan"
+                >
+                    <x-select name="main_account" required>
+                        <option value="">Pilih Akun</option>
+                        <option value="Bank" {{ old('main_account') === 'Bank' ? 'selected' : '' }}>Bank</option>
+                        <option value="Cash" {{ old('main_account') === 'Cash' ? 'selected' : '' }}>Cash (Tunai)</option>
+                    </x-select>
+                    @error('main_account')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
+                </x-field>
+
+                <x-field
+                    label="Estimasi Pemasukan Bulanan (Opsional)"
+                    name="monthly_income"
+                    help="Berapa estimasi pemasukan Anda per bulan?"
                 >
                     <x-input
                         type="number"
-                        name="cash_balance"
+                        name="monthly_income"
                         placeholder="0"
+                        value="{{ old('monthly_income') }}"
                         min="0"
                         step="1000"
-                        required
                     />
+                    @error('monthly_income')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
-                <div class="card mb-md" style="background: var(--color-bg); padding: var(--space-md);">
-                    <div class="flex justify-between items-center mb-sm">
-                        <span class="text-sm text-muted">Total Saldo Awal</span>
-                    </div>
-                    <div class="text-xl font-bold" id="totalBalance">Rp 0</div>
-                </div>
+                <x-field
+                    label="Estimasi Pengeluaran Bulanan (Opsional)"
+                    name="monthly_expense"
+                    help="Berapa estimasi pengeluaran Anda per bulan?"
+                >
+                    <x-input
+                        type="number"
+                        name="monthly_expense"
+                        placeholder="0"
+                        value="{{ old('monthly_expense') }}"
+                        min="0"
+                        step="1000"
+                    />
+                    @error('monthly_expense')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
+                </x-field>
 
                 <x-button type="submit" variant="primary" :full="true">
                     <i class="fas fa-check"></i>
@@ -58,71 +93,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const onboardingForm = document.getElementById('onboardingForm');
-    const bankInput = document.querySelector('[name="bank_balance"]');
-    const cashInput = document.querySelector('[name="cash_balance"]');
-    const totalBalanceEl = document.getElementById('totalBalance');
-
-    // Format rupiah
-    function formatRupiah(number) {
-        return 'Rp ' + new Intl.NumberFormat('id-ID').format(number);
-    }
-
-    // Update total balance
-    function updateTotal() {
-        const bank = parseFloat(bankInput.value) || 0;
-        const cash = parseFloat(cashInput.value) || 0;
-        const total = bank + cash;
-
-        totalBalanceEl.textContent = formatRupiah(total);
-    }
-
-    // Listen to input changes
-    bankInput.addEventListener('input', updateTotal);
-    cashInput.addEventListener('input', updateTotal);
-
-    // Handle form submit
-    onboardingForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        const bank = parseFloat(bankInput.value) || 0;
-        const cash = parseFloat(cashInput.value) || 0;
-
-        // Initialize state
-        if (!window.__state) {
-            window.__state = {};
-        }
-
-        // Save to state
-        window.__state.bank = bank;
-        window.__state.cash = cash;
-        window.__state.hasOnboarded = true;
-
-        // Save to localStorage for persistence
-        localStorage.setItem('duitku_state', JSON.stringify(window.__state));
-
-        // Show success notification
-        if (typeof Notify !== 'undefined') {
-            new Notify({
-                status: 'success',
-                title: 'Berhasil',
-                text: 'Saldo awal berhasil disimpan',
-                effect: 'fade',
-                speed: 300,
-                autoclose: true,
-                autotimeout: 2000
-            });
-        }
-
-        // Redirect to home after short delay
-        setTimeout(() => {
-            window.location.href = '{{ route("home") }}';
-        }, 1000);
-    });
-});
-</script>
-@endpush

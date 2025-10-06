@@ -2,12 +2,13 @@
     $currentRoute = Route::currentRouteName();
     $navItems = [
         ['route' => 'home', 'icon' => 'fa-home', 'label' => 'Home'],
+        ['route' => 'accounts.index', 'icon' => 'fa-wallet', 'label' => 'Akun'],
         ['route' => 'income.index', 'icon' => 'fa-arrow-down', 'label' => 'Pemasukan'],
         ['route' => 'expense.index', 'icon' => 'fa-arrow-up', 'label' => 'Pengeluaran'],
+        ['route' => 'transfers.index', 'icon' => 'fa-exchange-alt', 'label' => 'Transfer'],
         ['route' => 'categories.index', 'icon' => 'fa-tags', 'label' => 'Kategori'],
         ['route' => 'debts.index', 'icon' => 'fa-hand-holding-usd', 'label' => 'Hutang'],
         ['route' => 'lends.index', 'icon' => 'fa-handshake', 'label' => 'Dihutangkan'],
-        ['route' => 'ai.index', 'icon' => 'fa-robot', 'label' => 'AI Chat'],
         ['route' => 'profile.index', 'icon' => 'fa-user', 'label' => 'Profil'],
     ];
 @endphp
@@ -27,5 +28,14 @@
                 <span class="sidebar-label">{{ $item['label'] }}</span>
             </a>
         @endforeach
+
+        <!-- Logout Button -->
+        <form action="{{ route('logout') }}" method="POST" class="mt-auto">
+            @csrf
+            <button type="submit" class="sidebar-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; color: var(--color-text);">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="sidebar-label">Logout</span>
+            </button>
+        </form>
     </nav>
 </aside>

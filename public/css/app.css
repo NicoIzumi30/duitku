@@ -711,6 +711,12 @@ input, select, textarea {
   gap: var(--space-md);
 }
 
+.grid-5 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+
 /* ===========================
    RESPONSIVE
    =========================== */
@@ -776,6 +782,10 @@ input, select, textarea {
 
   .grid-4 {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .grid-5 {
+    grid-template-columns: repeat(5, 1fr);
   }
 
   /* Show table, hide card list on desktop */

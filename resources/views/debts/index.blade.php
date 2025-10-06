@@ -50,21 +50,11 @@
 @push('scripts')
 <script>
 let currentFilter = 'all';
-let debtData = [];
+let debtData = @json($debts);
 
 document.addEventListener('DOMContentLoaded', function() {
-    loadDebtData();
     renderTable();
 });
-
-function loadDebtData() {
-    // Load from state
-    if (window.__state && window.__state.debts) {
-        debtData = window.__state.debts;
-    } else {
-        debtData = [];
-    }
-}
 
 function renderTable() {
     const container = document.getElementById('debtList');
@@ -107,12 +97,12 @@ function renderTable() {
                     </thead>
                     <tbody>
                         ${filtered.map((item, index) => `
-                            <tr onclick="window.location.href='{{ route("debts.show", ":id") }}'.replace(':id', ${item.id})" style="cursor: pointer;">
+                            <tr onclick="window.location.href='{{ route("debts.show", ":id") }}'.replace(':id', '${item.id}')" style="cursor: pointer;">
                                 <td>${index + 1}</td>
                                 <td>${item.name}</td>
                                 <td>${item.creditor}</td>
                                 <td style="color: var(--color-error);">${window.formatRupiah(item.amount)}</td>
-                                <td>${window.dayjs(item.dueDate).format('DD MMM YYYY')}</td>
+                                <td>${item.due_date ? window.dayjs(item.due_date).format('DD MMM YYYY') : '-'}</td>
                                 <td>
                                     <span class="badge badge-${item.status === 'paid' ? 'success' : 'ongoing'}">
                                         ${item.status === 'paid' ? 'Lunas' : 'Berlangsung'}
@@ -130,7 +120,7 @@ function renderTable() {
     const cardListHTML = `
         <div class="card-list-view">
             ${filtered.map(item => `
-                <div class="card card-hoverable mb-md" onclick="window.location.href='{{ route("debts.show", ":id") }}'.replace(':id', ${item.id})" style="cursor: pointer;">
+                <div class="card card-hoverable mb-md" onclick="window.location.href='{{ route("debts.show", ":id") }}'.replace(':id', '${item.id}')" style="cursor: pointer;">
                     <div class="flex justify-between items-center mb-sm">
                         <div class="font-semibold">${item.name}</div>
                         <span class="badge badge-${item.status === 'paid' ? 'success' : 'ongoing'}">
@@ -143,7 +133,7 @@ function renderTable() {
                     <div class="flex justify-between items-center text-sm">
                         <span style="color: var(--color-error); font-weight: 600;">${window.formatRupiah(item.amount)}</span>
                         <span class="text-muted">
-                            <i class="fas fa-calendar"></i> ${window.dayjs(item.dueDate).format('DD MMM YYYY')}
+                            <i class="fas fa-calendar"></i> ${item.due_date ? window.dayjs(item.due_date).format('DD MMM YYYY') : '-'}
                         </span>
                     </div>
                 </div>

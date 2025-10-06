@@ -8,6 +8,22 @@
 
     <title>@yield('title', 'Dashboard') - {{ config('app.name', 'Exposia') }}</title>
 
+    @if(session('success'))
+        <meta name="success-message" content="{{ session('success') }}">
+    @endif
+
+    @if(session('error'))
+        <meta name="error-message" content="{{ session('error') }}">
+    @endif
+
+    @if(session('info'))
+        <meta name="info-message" content="{{ session('info') }}">
+    @endif
+
+    @if(session('warning'))
+        <meta name="warning-message" content="{{ session('warning') }}">
+    @endif
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -141,31 +157,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
     <script src="{{asset('js/main.js')}}"></script>
-    <script>
-      window.showServerMessages = function() {
-            @if (session('success'))
-                showToast("{{ session('success') }}", 'success');
-            @endif
-
-            @if (session('error'))
-                showToast("{{ session('error') }}", 'error');
-            @endif
-
-            @if (session('warning'))
-                showToast("{{ session('warning') }}", 'warning');
-            @endif
-
-            @if (session('info'))
-                showToast("{{ session('info') }}", 'info');
-            @endif
-
-            @if ($errors->any())
-                @foreach ($errors->all() as $error)
-                    showToast("{{ $error }}", 'error', 7000);
-                @endforeach
-            @endif
-        };
-        </script>
 </body>
 
 </html>

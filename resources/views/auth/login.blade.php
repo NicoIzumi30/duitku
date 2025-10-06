@@ -11,14 +11,20 @@
             </div>
 
             <!-- Login Form -->
-            <form id="loginForm">
+            <form action="{{ route('login.post') }}" method="POST">
+                @csrf
+
                 <x-field label="Email" name="email">
                     <x-input
                         type="email"
                         name="email"
                         placeholder="email@example.com"
+                        value="{{ old('email') }}"
                         required
                     />
+                    @error('email')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
 
                 <x-field label="Password" name="password">
@@ -28,7 +34,17 @@
                         placeholder="Masukkan password"
                         required
                     />
+                    @error('password')
+                        <span class="text-xs" style="color: #dc2626;">{{ $message }}</span>
+                    @enderror
                 </x-field>
+
+                <div class="mb-md">
+                    <label class="flex items-center gap-sm">
+                        <input type="checkbox" name="remember" value="1">
+                        <span class="text-sm">Ingat saya</span>
+                    </label>
+                </div>
 
                 <x-button type="submit" variant="primary" :full="true" class="mb-md">
                     <i class="fas fa-sign-in-alt"></i>
@@ -45,24 +61,3 @@
 </div>
 @endsection
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const loginForm = document.getElementById('loginForm');
-
-    loginForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        // Mock login - langsung redirect ke onboarding
-        // Cek apakah user sudah onboarding
-        const hasOnboarded = window.__state?.hasOnboarded;
-
-        if (hasOnboarded) {
-            window.location.href = '{{ route("home") }}';
-        } else {
-            window.location.href = '{{ route("onboarding") }}';
-        }
-    });
-});
-</script>
-@endpush

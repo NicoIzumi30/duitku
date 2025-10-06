@@ -50,21 +50,11 @@
 @push('scripts')
 <script>
 let currentFilter = '7d';
-let expenseData = [];
+let expenseData = @json($expenses);
 
 document.addEventListener('DOMContentLoaded', function() {
-    loadExpenseData();
     renderTable();
 });
-
-function loadExpenseData() {
-    // Load from state
-    if (window.__state && window.__state.transactions) {
-        expenseData = window.__state.transactions.filter(t => t.type === 'expense');
-    } else {
-        expenseData = [];
-    }
-}
 
 function renderTable() {
     const container = document.getElementById('expenseList');
